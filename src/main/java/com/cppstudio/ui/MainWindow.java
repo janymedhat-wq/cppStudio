@@ -50,7 +50,7 @@ public class MainWindow extends JFrame {
         JMenuBar menu = new JMenuBar();
         menu.add(menu("File", newProject, newFile, openFile, openFolder, save, saveAs, saveAll, close, exit));
         menu.add(menu("Edit", undo, redo, find));
-        menu.add(menu("View", refresh));
+        menu.add(Appearance.viewMenu(this, editors, refresh));
         menu.add(menu("Build", build, run, stop));
         setJMenuBar(menu);
 

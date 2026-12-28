@@ -41,20 +41,11 @@ public class EditorWorkspace extends JTabbedPane {
         a.setCodeFoldingEnabled(true);
         a.setTabSize(4);
         a.setTabsEmulated(true);
-        try (var in = RSyntaxTextArea.class.getResourceAsStream(
-                "/org/fife/ui/rsyntaxtextarea/themes/dark.xml")) {
-            Theme.load(in).apply(a);
-        } catch (IOException e) {
-            System.err.println("Editor theme not loaded: " + e);
-        }
-        a.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 15));
         a.setText(text);
         a.setCaretPosition(0);
         a.discardAllEdits();
         Tab t = new Tab(a);
-        a.setBackground(Color.BLACK); // BLACK-THEME
-        a.setCurrentLineHighlightColor(new Color(22, 22, 22));
-        t.getGutter().setBackground(Color.BLACK);
+        Appearance.style(t);
         a.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { mark(t, true); }
             public void removeUpdate(DocumentEvent e) { mark(t, true); }
