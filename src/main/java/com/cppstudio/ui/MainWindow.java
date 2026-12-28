@@ -45,8 +45,10 @@ public class MainWindow extends JFrame {
         Action run = action("Run", "F10", () -> builder.build(editors, folder, true));
         Action stop = action("Stop", "shift F10", builder::stop);
 
+        Action newProject = action("New Project", "control shift N", this::newProject);
+
         JMenuBar menu = new JMenuBar();
-        menu.add(menu("File", newFile, openFile, openFolder, save, saveAs, saveAll, close, exit));
+        menu.add(menu("File", newProject, newFile, openFile, openFolder, save, saveAs, saveAll, close, exit));
         menu.add(menu("Edit", undo, redo, find));
         menu.add(menu("View", refresh));
         menu.add(menu("Build", build, run, stop));
@@ -54,6 +56,7 @@ public class MainWindow extends JFrame {
 
         JToolBar bar = new JToolBar();
         bar.setFloatable(false);
+        bar.add(newProject);
         for (Action a : new Action[]{newFile, openFile, openFolder, save, saveAll, undo, redo}) bar.add(a);
         bar.addSeparator();
         for (Action a : new Action[]{build, run, stop}) bar.add(a);
@@ -113,6 +116,15 @@ public class MainWindow extends JFrame {
             folder = fc.getSelectedFile();
             explorer.setRoot(folder);
         }
+    }
+
+    private void newProject() {
+        var dir = NewProject.ask(this);
+        if (dir == null) return;
+        folder = dir.toFile();
+        explorer.setRoot(folder);
+        var main = dir.resolve("src").resolve("main.cpp");
+        if (java.nio.file.Files.exists(main)) editors.open(main);
     }
 
     private void exit() {
