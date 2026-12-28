@@ -10,6 +10,9 @@ public class MainWindow extends JFrame {
     private final EditorWorkspace editors = new EditorWorkspace(this::updateStatus);
     private final ProjectExplorer explorer = new ProjectExplorer(editors::open, editors::isOpen);
 
+    private final BuildPanel builder = new BuildPanel();
+    private java.io.File folder;
+
     public MainWindow() {
         super("CppStudio");
         setSize(1280, 780);
@@ -38,29 +41,26 @@ public class MainWindow extends JFrame {
 
         Action find = action("Find / Replace", "control F", () -> FindDialog.open(this, editors));
 
+        Action build = action("Build", "F9", () -> builder.build(editors, folder, false));
+        Action run = action("Run", "F10", () -> builder.build(editors, folder, true));
+        Action stop = action("Stop", "shift F10", builder::stop);
+
         JMenuBar menu = new JMenuBar();
         menu.add(menu("File", newFile, openFile, openFolder, save, saveAs, saveAll, close, exit));
         menu.add(menu("Edit", undo, redo, find));
         menu.add(menu("View", refresh));
+        menu.add(menu("Build", build, run, stop));
         setJMenuBar(menu);
 
         JToolBar bar = new JToolBar();
         bar.setFloatable(false);
         for (Action a : new Action[]{newFile, openFile, openFolder, save, saveAll, undo, redo}) bar.add(a);
         bar.addSeparator();
-        for (String later : new String[]{"Build", "Run", "Debug"}) {
-            JButton b = new JButton(later);
-            b.setEnabled(false);
-            b.setToolTipText("Coming in a later feature script");
-            bar.add(b);
-        }
+        for (Action a : new Action[]{build, run, stop}) bar.add(a);
         add(bar, BorderLayout.NORTH);
 
-        JTextArea output = new JTextArea("Compiler integration is not added yet.\n");
-        output.setEditable(false);
-        output.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
         JTabbedPane bottom = new JTabbedPane();
-        bottom.addTab("Compiler Output", new JScrollPane(output));
+        bottom.addTab("Build and Run", builder);
 
         explorer.setBorder(BorderFactory.createTitledBorder("Project Explorer"));
         JSplitPane right = new JSplitPane(JSplitPane.VERTICAL_SPLIT, editors, bottom);
@@ -109,11 +109,16 @@ public class MainWindow extends JFrame {
         JFileChooser fc = new JFileChooser();
         fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
         if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION)
-            explorer.setRoot(fc.getSelectedFile());
+        {
+            folder = fc.getSelectedFile();
+            explorer.setRoot(folder);
+        }
     }
 
     private void exit() {
-        if (editors.confirmAll()) dispose();
+        if (!editors.confirmAll()) return;
+        builder.stop();
+        dispose();
     }
 
     private static Action action(String name, String key, Runnable body) {
