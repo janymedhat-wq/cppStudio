@@ -2,3 +2,5 @@ target/
 out/
 lib/
 src.backup.*/
+dist/
+cppstudio.jar

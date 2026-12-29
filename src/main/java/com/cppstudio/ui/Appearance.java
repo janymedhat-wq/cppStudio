@@ -44,6 +44,8 @@ public final class Appearance {
         }
         Font font = new Font(family(), Font.PLAIN, size());
         t.area.setFont(font);
+        t.area.setWrapStyleWord(true);
+        t.area.setLineWrap(PREFS.getBoolean("wrap", false));
         t.getGutter().setLineNumberFont(font);
     }
 
@@ -74,6 +76,12 @@ public final class Appearance {
             themes.add(item);
         }
         view.add(themes);
+        JCheckBoxMenuItem wrap = new JCheckBoxMenuItem("Word Wrap", PREFS.getBoolean("wrap", false));
+        wrap.addActionListener(e -> {
+            PREFS.putBoolean("wrap", wrap.isSelected());
+            restyle(editors);
+        });
+        view.add(wrap);
         item(view, "Font...", null, () -> chooseFont(owner, editors));
         item(view, "Bigger Text", "control EQUALS", () -> setSize(editors, size() + 1));
         item(view, "Smaller Text", "control MINUS", () -> setSize(editors, size() - 1));

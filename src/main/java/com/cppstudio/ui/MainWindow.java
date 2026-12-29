@@ -17,6 +17,8 @@ public class MainWindow extends JFrame {
     private SearchPanel search;
     private JTabbedPane results;
 
+    private final TerminalPanel terminal = new TerminalPanel(() -> folder);
+
     public MainWindow() {
         super("CppStudio");
         setSize(1280, 780);
@@ -79,6 +81,7 @@ public class MainWindow extends JFrame {
         search = new SearchPanel(editors);
         results = bottom;
         bottom.addTab("Search Results", search);
+        bottom.addTab("Terminal", terminal);
         Recent.fill(recent, this::openRecent);
         builder.compiled = text -> {
             int count = problems.load(text);
@@ -178,6 +181,7 @@ public class MainWindow extends JFrame {
     private void exit() {
         if (!editors.confirmAll()) return;
         builder.stop();
+        terminal.stop();
         Session.save(this, editors, folder);
         dispose();
     }
