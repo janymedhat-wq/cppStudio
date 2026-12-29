@@ -9,6 +9,7 @@ get() {  # download a jar once
 }
 get com/fifesoft/rsyntaxtextarea/3.4.0/rsyntaxtextarea-3.4.0.jar
 get com/formdev/flatlaf/3.4.1/flatlaf-3.4.1.jar
+get com/fifesoft/autocomplete/3.3.1/autocomplete-3.3.1.jar
 rm -rf out
 javac --release 17 -encoding UTF-8 -cp "lib/*" -d out $(find src -name '*.java')
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SEP=';' ;; *) SEP=':' ;; esac

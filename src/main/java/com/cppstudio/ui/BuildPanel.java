@@ -13,6 +13,8 @@ final class BuildPanel extends JPanel {
     private final JTextArea output = new JTextArea();
     private Process process;
 
+    java.util.function.Consumer<String> compiled = text -> { };
+
     BuildPanel() {
         super(new BorderLayout());
         output.setEditable(false);
@@ -75,6 +77,7 @@ final class BuildPanel extends JPanel {
         cmd.add(exe.toString());
         output.setText("> " + String.join(" ", cmd) + "\n");
         start(cmd, base, code -> {
+            compiled.accept(output.getText());
             print(code == 0 ? "[build successful]\n" : "[build failed, exit code " + code + "]\n");
             if (code == 0 && runAfter) {
                 print("\n[running]\n");

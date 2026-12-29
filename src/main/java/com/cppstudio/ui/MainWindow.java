@@ -60,10 +60,18 @@ public class MainWindow extends JFrame {
         for (Action a : new Action[]{newFile, openFile, openFolder, save, saveAll, undo, redo}) bar.add(a);
         bar.addSeparator();
         for (Action a : new Action[]{build, run, stop}) bar.add(a);
+        Icons.apply(bar);
         add(bar, BorderLayout.NORTH);
 
         JTabbedPane bottom = new JTabbedPane();
         bottom.addTab("Build and Run", builder);
+        Problems problems = new Problems(editors);
+        bottom.addTab("Problems", problems);
+        builder.compiled = text -> {
+            int count = problems.load(text);
+            bottom.setTitleAt(1, "Problems (" + count + ")");
+            bottom.setSelectedIndex(problems.errors > 0 ? 1 : 0);
+        };
 
         explorer.setBorder(BorderFactory.createTitledBorder("Project Explorer"));
         JSplitPane right = new JSplitPane(JSplitPane.VERTICAL_SPLIT, editors, bottom);

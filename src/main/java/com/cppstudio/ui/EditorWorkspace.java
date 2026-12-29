@@ -46,6 +46,7 @@ public class EditorWorkspace extends JTabbedPane {
         a.discardAllEdits();
         Tab t = new Tab(a);
         Appearance.style(t);
+        CodeComplete.install(a);
         a.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { mark(t, true); }
             public void removeUpdate(DocumentEvent e) { mark(t, true); }
