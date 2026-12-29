@@ -13,6 +13,10 @@ public class MainWindow extends JFrame {
     private final BuildPanel builder = new BuildPanel();
     private java.io.File folder;
 
+    private final JMenu recent = new JMenu("Recent Projects");
+    private SearchPanel search;
+    private JTabbedPane results;
+
     public MainWindow() {
         super("CppStudio");
         setSize(1280, 780);
@@ -47,9 +51,13 @@ public class MainWindow extends JFrame {
 
         Action newProject = action("New Project", "control shift N", this::newProject);
 
+        Action findAll = action("Search in Project", "control shift F", this::searchProject);
+
         JMenuBar menu = new JMenuBar();
-        menu.add(menu("File", newProject, newFile, openFile, openFolder, save, saveAs, saveAll, close, exit));
-        menu.add(menu("Edit", undo, redo, find));
+        JMenu fileMenu = menu("File", newProject, newFile, openFile, openFolder, save, saveAs, saveAll, close, exit);
+        fileMenu.insert(recent, 4);
+        menu.add(fileMenu);
+        menu.add(menu("Edit", undo, redo, find, findAll));
         menu.add(Appearance.viewMenu(this, editors, refresh));
         menu.add(menu("Build", build, run, stop));
         menu.add(menu("Tools", action("Settings", "control alt P", () -> Settings.show(this))));
@@ -68,6 +76,10 @@ public class MainWindow extends JFrame {
         bottom.addTab("Build and Run", builder);
         Problems problems = new Problems(editors);
         bottom.addTab("Problems", problems);
+        search = new SearchPanel(editors);
+        results = bottom;
+        bottom.addTab("Search Results", search);
+        Recent.fill(recent, this::openRecent);
         builder.compiled = text -> {
             int count = problems.load(text);
             bottom.setTitleAt(1, "Problems (" + count + ")");
@@ -98,7 +110,7 @@ public class MainWindow extends JFrame {
                 """);
 
         folder = Session.restore(this, editors);
-        if (folder != null) explorer.setRoot(folder);
+        if (folder != null) useFolder();
     }
 
     private void updateStatus() {
@@ -126,7 +138,7 @@ public class MainWindow extends JFrame {
         if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION)
         {
             folder = fc.getSelectedFile();
-            explorer.setRoot(folder);
+            useFolder();
         }
     }
 
@@ -134,9 +146,33 @@ public class MainWindow extends JFrame {
         var dir = NewProject.ask(this);
         if (dir == null) return;
         folder = dir.toFile();
-        explorer.setRoot(folder);
+        useFolder();
         var main = dir.resolve("src").resolve("main.cpp");
         if (java.nio.file.Files.exists(main)) editors.open(main);
+    }
+
+    private void useFolder() {
+        explorer.setRoot(folder);
+        Recent.add(folder);
+        Recent.fill(recent, this::openRecent);
+    }
+
+    private void openRecent(java.io.File dir) {
+        folder = dir;
+        useFolder();
+    }
+
+    private void searchProject() {
+        if (folder == null) {
+            JOptionPane.showMessageDialog(this, "Open a project folder first.");
+            return;
+        }
+        String query = JOptionPane.showInputDialog(this, "Search in project for:");
+        if (query == null || query.isEmpty()) return;
+        int tab = results.indexOfComponent(search);
+        results.setSelectedIndex(tab);
+        search.search(folder.toPath().toAbsolutePath().normalize(), query,
+                n -> results.setTitleAt(tab, "Search Results (" + n + ")"));
     }
 
     private void exit() {
