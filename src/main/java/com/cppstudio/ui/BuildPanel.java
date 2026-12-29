@@ -15,6 +15,11 @@ final class BuildPanel extends JPanel {
 
     java.util.function.Consumer<String> compiled = text -> { };
 
+    java.util.function.BiConsumer<Path, Path> debugNext;
+
+    File inputNext;
+    private File redirect;
+
     BuildPanel() {
         super(new BorderLayout());
         output.setEditable(false);
@@ -57,6 +62,11 @@ final class BuildPanel extends JPanel {
         Path exe = base.resolve("build").resolve(
                 System.getProperty("os.name").startsWith("Windows") ? "app.exe" : "app");
         List<String> cmd = new ArrayList<>(Settings.command());
+        File inputFile = inputNext;
+        inputNext = null;
+        var debug = debugNext;
+        debugNext = null;
+        if (debug != null) { cmd.add("-g"); cmd.add("-O0"); }
         boolean isC = file.toString().toLowerCase().endsWith(".c");
         if (isC) {
             cmd.set(0, cmd.get(0).replace("clang++", "clang").replace("g++", "gcc"));
@@ -95,8 +105,11 @@ final class BuildPanel extends JPanel {
         chain(steps, base, code -> {
             compiled.accept(output.getText());
             print(code == 0 ? "[build successful]\n" : "[build failed, exit code " + code + "]\n");
+            if (code == 0 && debug != null) debug.accept(exe, base);
             if (code == 0 && runAfter) {
                 print("\n[running]\n");
+                if (inputFile != null) print("[input from " + inputFile.getName() + "]\n");
+                redirect = inputFile;
                 start(List.of(exe.toString()), base,
                         c -> print("\n[program finished with exit code " + c + "]\n"));
             }
@@ -121,7 +134,10 @@ final class BuildPanel extends JPanel {
 
     private void start(List<String> cmd, Path dir, IntConsumer done) {
         try {
-            Process p = new ProcessBuilder(cmd).directory(dir.toFile()).redirectErrorStream(true).start();
+            ProcessBuilder pb = new ProcessBuilder(cmd).directory(dir.toFile()).redirectErrorStream(true);
+            if (redirect != null) pb.redirectInput(redirect);
+            redirect = null;
+            Process p = pb.start();
             process = p;
             Thread reader = new Thread(() -> {
                 try (var in = new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8)) {

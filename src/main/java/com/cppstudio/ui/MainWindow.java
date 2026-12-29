@@ -19,6 +19,8 @@ public class MainWindow extends JFrame {
 
     private final TerminalPanel terminal = new TerminalPanel(() -> folder);
 
+    private DebugPanel debugger;
+
     public MainWindow() {
         super("CppStudio");
         setIconImages(Icons.appImages());
@@ -51,6 +53,14 @@ public class MainWindow extends JFrame {
         Action build = action("Build", "F9", () -> builder.build(editors, folder, false));
         Action run = action("Run", "F10", () -> builder.build(editors, folder, true));
         Action stop = action("Stop", "shift F10", builder::stop);
+        JFileChooser inputs = new JFileChooser();
+        Action runInput = action("Run with Input File...", "control F10", () -> {
+            if (folder != null && inputs.getSelectedFile() == null) inputs.setCurrentDirectory(folder);
+            if (inputs.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+            builder.inputNext = inputs.getSelectedFile();
+            builder.build(editors, folder, true);
+            builder.inputNext = null;
+        });
 
         Action newProject = action("New Project", "control shift N", this::newProject);
 
@@ -70,10 +80,18 @@ public class MainWindow extends JFrame {
         menu.add(fileMenu);
         menu.add(menu("Edit", undo, redo, find, findAll));
         menu.add(Appearance.viewMenu(this, editors, refresh));
-        menu.add(menu("Build", build, run, stop));
+        menu.add(menu("Build", build, run, runInput, stop));
         menu.add(menu("Tools", action("Settings", "control alt P", () -> Settings.show(this))));
         Extras.addMenus(menu, this, () -> folder, builder, () -> terminal,
                 c -> results.setSelectedComponent(c));
+        menu.add(menu("Debug",
+                action("Start Debugging", "F11", () -> debugger.start()),
+                action("Toggle Breakpoint", "F4", () -> debugger.toggle()),
+                action("Step Over", "F7", () -> debugger.command("-exec-next")),
+                action("Step Into", "shift F7", () -> debugger.command("-exec-step")),
+                action("Step Out", "control F7", () -> debugger.command("-exec-finish")),
+                action("Continue", "F12", () -> debugger.command("-exec-continue")),
+                action("Stop Debugging", "control F11", () -> debugger.stop())));
         setJMenuBar(menu);
 
         JToolBar bar = new JToolBar();
@@ -93,6 +111,8 @@ public class MainWindow extends JFrame {
         results = bottom;
         bottom.addTab("Search Results", search);
         bottom.addTab("Terminal", terminal);
+        debugger = new DebugPanel(editors, builder, () -> folder);
+        bottom.addTab("Debugger", debugger);
         Recent.fill(recent, this::openRecent);
         builder.compiled = text -> {
             int count = problems.load(text);
@@ -193,6 +213,7 @@ public class MainWindow extends JFrame {
         if (!editors.confirmAll()) return;
         builder.stop();
         terminal.stop();
+        debugger.stop();
         Session.save(this, editors, folder);
         dispose();
     }
