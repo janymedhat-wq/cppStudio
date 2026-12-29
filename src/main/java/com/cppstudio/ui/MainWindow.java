@@ -56,9 +56,17 @@ public class MainWindow extends JFrame {
 
         Action findAll = action("Search in Project", "control shift F", this::searchProject);
 
+        Action fromTemplate = action("New File...", "control alt N", () -> {
+            var file = NewFileDialog.ask(this, folder);
+            if (file == null) return;
+            explorer.refresh();
+            editors.open(file);
+        });
+
         JMenuBar menu = new JMenuBar();
         JMenu fileMenu = menu("File", newProject, newFile, openFile, openFolder, save, saveAs, saveAll, close, exit);
         fileMenu.insert(recent, 4);
+        fileMenu.insert(fromTemplate, 2);
         menu.add(fileMenu);
         menu.add(menu("Edit", undo, redo, find, findAll));
         menu.add(Appearance.viewMenu(this, editors, refresh));

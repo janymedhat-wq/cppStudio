@@ -37,7 +37,7 @@ final class Settings {
         JPanel row = new JPanel(new BorderLayout(6, 0));
         row.add(compiler);
         row.add(browse, BorderLayout.EAST);
-        JComboBox<String> standard = new JComboBox<>(new String[]{"c++17", "c++20", "c++23"});
+        JComboBox<String> standard = new JComboBox<>(new String[]{"c++17", "c++20", "c++23", "gnu++17", "gnu++20", "gnu++23"});
         standard.setSelectedItem(PREFS.get("standard", "c++17"));
         JComboBox<String> mode = new JComboBox<>(new String[]{"Debug", "Release"});
         mode.setSelectedItem(PREFS.get("mode", "Debug"));
