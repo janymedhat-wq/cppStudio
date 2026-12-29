@@ -9,10 +9,11 @@ final class FindDialog {
         JDialog d = new JDialog(owner, "Find / Replace");
         JTextField find = new JTextField(22), with = new JTextField(22);
         JCheckBox matchCase = new JCheckBox("Match case");
+        JCheckBox word = new JCheckBox("Whole word"), regex = new JCheckBox("Regular expression");
         JLabel result = new JLabel(" ");
         JPanel fields = new JPanel(new GridLayout(0, 1, 4, 4));
         for (JComponent c : new JComponent[]{new JLabel("Find"), find,
-                new JLabel("Replace with"), with, matchCase, result}) fields.add(c);
+                new JLabel("Replace with"), with, matchCase, word, regex, result}) fields.add(c);
         JPanel buttons = new JPanel();
         for (String name : new String[]{"Find Next", "Replace", "Replace All"}) {
             JButton b = new JButton(name);
@@ -23,6 +24,14 @@ final class FindDialog {
                 SearchContext ctx = new SearchContext(find.getText(), matchCase.isSelected());
                 ctx.setReplaceWith(with.getText());
                 ctx.setSearchWrap(true);
+                ctx.setWholeWord(word.isSelected());
+                ctx.setRegularExpression(regex.isSelected());
+                if (regex.isSelected()) try {
+                    java.util.regex.Pattern.compile(find.getText());
+                } catch (java.util.regex.PatternSyntaxException ex) {
+                    result.setText("Invalid expression");
+                    return;
+                }
                 if (name.equals("Replace All"))
                     result.setText(SearchEngine.replaceAll(tab.area, ctx).getCount() + " replaced");
                 else {

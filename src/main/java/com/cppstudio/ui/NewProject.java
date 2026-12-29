@@ -22,6 +22,7 @@ final class NewProject {
         JTextField place = new JTextField(System.getProperty("user.home"), 24);
         JComboBox<String> type = new JComboBox<>(new String[]{
                 "Console application", "Empty project", "Multi-file project", "CMake console application"});
+        Extras.templates().forEach(type::addItem);
         JButton browse = new JButton("Browse...");
         browse.addActionListener(e -> {
             JFileChooser fc = new JFileChooser(new File(place.getText()));
@@ -47,7 +48,9 @@ final class NewProject {
                 Path dir = parent.resolve(n).toAbsolutePath().normalize();
                 if (Files.exists(dir)) throw new IOException("A file or folder with that name already exists.");
                 Files.createDirectory(dir);
-                create(dir, n, type.getSelectedIndex());
+                if (type.getSelectedIndex() >= 4)
+                    Extras.copy(Extras.TEMPLATES.resolve((String) type.getSelectedItem()), dir);
+                else create(dir, n, type.getSelectedIndex());
                 return dir;
             } catch (IOException | InvalidPathException ex) {
                 JOptionPane.showMessageDialog(owner, ex.getMessage(), "Cannot create project",

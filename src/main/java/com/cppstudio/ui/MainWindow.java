@@ -21,6 +21,7 @@ public class MainWindow extends JFrame {
 
     public MainWindow() {
         super("CppStudio");
+        setIconImages(Icons.appImages());
         setSize(1280, 780);
         setMinimumSize(new Dimension(900, 560));
         setLocationRelativeTo(null);
@@ -63,6 +64,8 @@ public class MainWindow extends JFrame {
         menu.add(Appearance.viewMenu(this, editors, refresh));
         menu.add(menu("Build", build, run, stop));
         menu.add(menu("Tools", action("Settings", "control alt P", () -> Settings.show(this))));
+        Extras.addMenus(menu, this, () -> folder, builder, () -> terminal,
+                c -> results.setSelectedComponent(c));
         setJMenuBar(menu);
 
         JToolBar bar = new JToolBar();

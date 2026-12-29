@@ -57,6 +57,7 @@ final class BuildPanel extends JPanel {
         Path exe = base.resolve("build").resolve(
                 System.getProperty("os.name").startsWith("Windows") ? "app.exe" : "app");
         List<String> cmd = new ArrayList<>(Settings.command());
+        List<List<String>> steps = new ArrayList<>();
         try {
             Files.createDirectories(exe.getParent());
             Files.deleteIfExists(exe);
@@ -68,6 +69,13 @@ final class BuildPanel extends JPanel {
                         .filter(p -> !p.startsWith(exe.getParent()))
                         .forEach(p -> cmd.add(p.toString()));
                 }
+                if (exe.toString().endsWith(".exe")) try (var walk = Files.walk(base)) {
+                    for (Path rc : walk.filter(p -> p.toString().toLowerCase().endsWith(".rc")).toList()) {
+                        Path object = exe.resolveSibling("res" + steps.size() + ".o");
+                        steps.add(List.of("windres", rc.toString(), "-O", "coff", "-o", object.toString()));
+                        cmd.add(object.toString());
+                    }
+                }
             } else cmd.add(file.toString());
         } catch (IOException | UncheckedIOException ex) {
             print("[build setup failed] " + ex + "\n");
@@ -77,7 +85,8 @@ final class BuildPanel extends JPanel {
         cmd.add(exe.toString());
         cmd.addAll(Settings.linkerFlags());
         output.setText("> " + String.join(" ", cmd) + "\n");
-        start(cmd, base, code -> {
+        steps.add(cmd);
+        chain(steps, base, code -> {
             compiled.accept(output.getText());
             print(code == 0 ? "[build successful]\n" : "[build failed, exit code " + code + "]\n");
             if (code == 0 && runAfter) {
@@ -85,6 +94,22 @@ final class BuildPanel extends JPanel {
                 start(List.of(exe.toString()), base,
                         c -> print("\n[program finished with exit code " + c + "]\n"));
             }
+        });
+    }
+
+    private void chain(List<List<String>> steps, Path dir, IntConsumer done) {
+        start(steps.get(0), dir, code -> {
+            if (code == 0 && steps.size() > 1) chain(steps.subList(1, steps.size()), dir, done);
+            else done.accept(code);
+        });
+    }
+
+    void command(List<String> cmd, Path dir, Runnable then) {
+        if (process != null) { print("[busy: press Stop first]\n"); return; }
+        print("\n> " + String.join(" ", cmd) + "\n");
+        start(cmd, dir, code -> {
+            print("[exit code " + code + "]\n");
+            if (code == 0) then.run();
         });
     }
 
@@ -109,7 +134,7 @@ final class BuildPanel extends JPanel {
             reader.start();
         } catch (IOException ex) {
             print("[could not start " + cmd.get(0) + "] " + ex.getMessage()
-                    + "\nIs g++ installed and on your PATH?\n");
+                    + "\nIs it installed and on your PATH?\n");
         }
     }
 

@@ -43,7 +43,7 @@ final class TerminalPanel extends JPanel {
         return f != null && f.isDirectory() ? f : new File(System.getProperty("user.home"));
     }
 
-    private void send(String command) {
+    void send(String command) {
         try {
             if (shell == null || !shell.isAlive()) start();
             if (!WINDOWS) print("$ " + command + "\n");
