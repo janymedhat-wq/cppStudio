@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CppStudio: a lightweight C and C++ IDE</title>
+<style>
+:root{--bg:#fff;--card:#f3f5f9;--text:#141a24;--muted:#556070;--blue:#0b63ce;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--card:#10141c;--text:#eef1f6;--muted:#9aa4b4;--blue:#5aa2ff;--on:#000}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+main{max-width:880px;margin:auto;padding:48px 20px}
+header{text-align:center}
+h1{font-size:3rem;margin:0}
+p,li,footer{color:var(--muted)}
+.btn{display:inline-block;margin:8px;padding:12px 24px;border-radius:8px;background:var(--blue);color:var(--on);text-decoration:none;font-weight:600}
+a{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:36px 0}
+.card{background:var(--card);border-radius:10px;padding:4px 18px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>&lt;▶&gt; CppStudio</h1>
+  <p>A lightweight C and C++ IDE, inspired by Dev-C++. Beta 0.1.</p>
+  <a class="btn" href="https://github.com/janymedhat-wq/cppStudio/releases">Download</a>
+  <p><a href="https://github.com/janymedhat-wq/cppStudio">View the source on GitHub</a></p>
+</header>
+<section class="grid">
+  <div class="card"><h3>Edit</h3><p>Syntax highlighting, tabs, autocomplete, find and replace, themes and fonts.</p></div>
+  <div class="card"><h3>Build and run</h3><p>One key to compile and run with GCC. Double-click an error to jump to it.</p></div>
+  <div class="card"><h3>Projects</h3><p>Templates, project search, Makefile generation and session restore.</p></div>
+  <div class="card"><h3>Tools</h3><p>Command panel, Git menu and your own custom tools.</p></div>
+</section>
+<h2>Get started</h2>
+<ol>
+  <li>Install MinGW-w64 and add its <code>bin</code> folder to PATH.</li>
+  <li>Download the Windows ZIP, unzip it and run <code>CppStudio.exe</code>.</li>
+  <li>Create a new project and press F10.</li>
+</ol>
+<p>Using the JAR instead needs Java 17 or later. There is no debugger yet.</p>
+<footer>CppStudio is a beta. Please report problems on GitHub.</footer>
+</main>
+</body>
+</html>
