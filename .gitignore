@@ -4,3 +4,5 @@ lib/
 src.backup.*/
 dist/
 cppstudio.jar
+
+release/

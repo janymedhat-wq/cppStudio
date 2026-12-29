@@ -57,6 +57,11 @@ final class BuildPanel extends JPanel {
         Path exe = base.resolve("build").resolve(
                 System.getProperty("os.name").startsWith("Windows") ? "app.exe" : "app");
         List<String> cmd = new ArrayList<>(Settings.command());
+        boolean isC = file.toString().toLowerCase().endsWith(".c");
+        if (isC) {
+            cmd.set(0, cmd.get(0).replace("clang++", "clang").replace("g++", "gcc"));
+            cmd.set(1, cmd.get(1).replaceAll("\\+\\+\\d+", "17"));
+        }
         List<List<String>> steps = new ArrayList<>();
         try {
             Files.createDirectories(exe.getParent());
@@ -65,7 +70,7 @@ final class BuildPanel extends JPanel {
                 cmd.add("-I" + base);
                 cmd.add("-I" + base.resolve("include"));
                 try (var walk = Files.walk(base)) {
-                    walk.filter(p -> p.toString().matches("(?i).*\\.(cpp|cc|cxx)"))
+                    walk.filter(p -> p.toString().matches(isC ? "(?i).*\\.c" : "(?i).*\\.(cpp|cc|cxx)"))
                         .filter(p -> !p.startsWith(exe.getParent()))
                         .forEach(p -> cmd.add(p.toString()));
                 }
@@ -84,6 +89,7 @@ final class BuildPanel extends JPanel {
         cmd.add("-o");
         cmd.add(exe.toString());
         cmd.addAll(Settings.linkerFlags());
+        if (isC) cmd.add("-lm");
         output.setText("> " + String.join(" ", cmd) + "\n");
         steps.add(cmd);
         chain(steps, base, code -> {
