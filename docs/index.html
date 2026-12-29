@@ -16,6 +16,7 @@ p,li,footer{color:var(--muted)}
 a{color:var(--blue)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:36px 0}
 .card{background:var(--card);border-radius:10px;padding:4px 18px}
+figure{margin:32px 0;text-align:center}img{max-width:100%;border:1px solid #888}
 </style>
 </head>
 <body>
@@ -26,13 +27,31 @@ a{color:var(--blue)}
   <a class="btn" href="https://github.com/janymedhat-wq/cppStudio/releases/download/v0.1.0-beta/CppStudio-0.1-windows.zip">Download for Windows</a>
   <p><a href="https://github.com/janymedhat-wq/cppStudio">View the source on GitHub</a></p>
 </header>
-<figure style="margin:32px 0;text-align:center"><img src="cppstudio-demo.gif" alt="Animated CppStudio UI preview" style="max-width:100%;border:1px solid #888"><figcaption>Animated UI preview (mockup)</figcaption></figure>
+<figure><img src="cppstudio-demo.gif" alt="Animated UI preview"><figcaption>Animated UI preview (mockup)</figcaption></figure>
 <section class="grid">
   <div class="card"><h3>Edit</h3><p>Syntax highlighting, tabs, autocomplete, find and replace, themes and fonts.</p></div>
   <div class="card"><h3>Build and run</h3><p>One key to compile and run with GCC. Double-click an error to jump to it.</p></div>
   <div class="card"><h3>Projects</h3><p>Templates, project search, Makefile generation and session restore.</p></div>
   <div class="card"><h3>Tools</h3><p>Command panel, Git menu and your own custom tools.</p></div>
 </section>
+<h2>What you can build</h2>
+<figure><img id="slide" src="sudoku.png" alt="Example program in a CppStudio mockup"><figcaption id="cap">Example: Sudoku solver (mockup)</figcaption>
+<button onclick="go(-1)">Previous</button> <button onclick="go(1)">Next</button></figure>
+<script>
+const slides=[["sudoku.png","Example: Sudoku solver (mockup)"],["chess.png","Example: chess material counter, a first step toward an engine (mockup)"]];
+let n=0;
+function go(d){n=(n+d+slides.length)%slides.length;slide.src=slides[n][0];cap.textContent=slides[n][1]}
+setInterval(()=>go(1),6000);
+</script>
+<h2>Technical features</h2>
+<ul>
+<li><b>Built with:</b> Java 17 and Swing, FlatLaf, RSyntaxTextArea and AutoComplete.</li>
+<li><b>Compilers:</b> GCC, MinGW-w64 or Clang; C17 and C++17/20/23, including GNU dialects.</li>
+<li><b>Builds:</b> runs off the UI thread, passes arguments without a shell, and shows errors by file and line.</li>
+<li><b>Projects:</b> multi-file builds, Makefile generation, and Windows resource files through windres.</li>
+<li><b>Editor:</b> highlighting, folding, regex find and replace, word completion and themes.</li>
+<li><b>Packaging:</b> runnable JAR and a Windows app with bundled Java via jpackage.</li>
+</ul>
 <h2>Get started</h2>
 <ol>
   <li>Install MinGW-w64 and add its <code>bin</code> folder to PATH.</li>
