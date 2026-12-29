@@ -52,6 +52,7 @@ public class MainWindow extends JFrame {
         menu.add(menu("Edit", undo, redo, find));
         menu.add(Appearance.viewMenu(this, editors, refresh));
         menu.add(menu("Build", build, run, stop));
+        menu.add(menu("Tools", action("Settings", "control alt P", () -> Settings.show(this))));
         setJMenuBar(menu);
 
         JToolBar bar = new JToolBar();
@@ -95,6 +96,9 @@ public class MainWindow extends JFrame {
                     return 0;
                 }
                 """);
+
+        folder = Session.restore(this, editors);
+        if (folder != null) explorer.setRoot(folder);
     }
 
     private void updateStatus() {
@@ -138,6 +142,7 @@ public class MainWindow extends JFrame {
     private void exit() {
         if (!editors.confirmAll()) return;
         builder.stop();
+        Session.save(this, editors, folder);
         dispose();
     }
 

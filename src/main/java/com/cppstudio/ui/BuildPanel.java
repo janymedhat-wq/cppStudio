@@ -56,7 +56,7 @@ final class BuildPanel extends JPanel {
         Path base = project ? folder.toPath().toAbsolutePath().normalize() : file.getParent();
         Path exe = base.resolve("build").resolve(
                 System.getProperty("os.name").startsWith("Windows") ? "app.exe" : "app");
-        List<String> cmd = new ArrayList<>(List.of("g++", "-std=c++17", "-Wall", "-Wextra", "-g"));
+        List<String> cmd = new ArrayList<>(Settings.command());
         try {
             Files.createDirectories(exe.getParent());
             Files.deleteIfExists(exe);
@@ -75,6 +75,7 @@ final class BuildPanel extends JPanel {
         }
         cmd.add("-o");
         cmd.add(exe.toString());
+        cmd.addAll(Settings.linkerFlags());
         output.setText("> " + String.join(" ", cmd) + "\n");
         start(cmd, base, code -> {
             compiled.accept(output.getText());
